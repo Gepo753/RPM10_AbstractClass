@@ -1,0 +1,51 @@
+﻿<Window x:Class="RPM10_AbstractClass.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RPM10_AbstractClass"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая часть: Список и кнопка удаления -->
+        <Grid Grid.Column="0" Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label Content="Список сотрудников IT-компании:" FontWeight="Bold"/>
+            <ListBox x:Name="lbEmployees" Grid.Row="1" SelectionChanged="lbEmployees_SelectionChanged"/>
+            <Button x:Name="DeleteButton" Grid.Row="2" Content="Удалить" Margin="0,10,0,0" Click="DeleteButton_Click"/>
+        </Grid>
+
+        <!-- Правая часть: Поля ввода и кнопки -->
+        <StackPanel Grid.Column="1" Margin="10">
+            <Label Content="Добавить/Изменить сотрудника:"/>
+
+            <Label Content="Тип сотрудника:" Margin="0,5,0,0"/>
+            <ComboBox x:Name="cbEmployeeType" SelectedIndex="0">
+                <ComboBoxItem Content="Разработчик"/>
+                <ComboBoxItem Content="Тестировщик"/>
+                <ComboBoxItem Content="Менеджер"/>
+            </ComboBox>
+
+            <Label Content="Имя:" Margin="0,5,0,0"/>
+            <TextBox x:Name="NameTextBox"/>
+
+            <Label Content="Возраст (лет):" Margin="0,5,0,0"/>
+            <TextBox x:Name="AgeTextBox"/>
+
+            <Label Content="Зарплата:" Margin="0,5,0,0"/>
+            <TextBox x:Name="SalaryTextBox"/>
+
+            <Button Content="Добавить" Margin="0,15,0,0" Click="AddButton_Click"/>
+            <Button Content="Изменить" Margin="0,5,0,0" Click="UpdateButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
