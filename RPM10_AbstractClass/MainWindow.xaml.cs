@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Collections.Generic;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
@@ -14,178 +15,157 @@ namespace RPM10_AbstractClass
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public abstract class Employee
+    public abstract class Sotrudnik
     {
         public string Name { get; set; }
         public int Age { get; set; }
-        public decimal Salary { get; set; }
-        public abstract string EmployeeType { get; }
+        public double Zarplata { get; set; }
+        public abstract string TipSotrudnika { get; }
 
-        public abstract void UpdateSpisok(string name, int age, decimal salary);
+        public abstract void UpdateSpisok(string name, int age, double zarplata);
 
         public override string ToString()
         {
-            return $"{EmployeeType}: {Name}, {Age} лет, ЗП: {Salary} руб.";
+            return $"{TipSotrudnika}: {Name}, {Age} лет, ЗП: {Zarplata} руб.";
         }
     }
 
-    // Шаг 2. Описываем производные классы
-    public class Razrab : Employee
+    public class Razrab : Sotrudnik
     {
-        public override string EmployeeType
+        public override string TipSotrudnika { get { return "Разработчик"; } }
+        public override void UpdateSpisok(string name, int age, double zarplata)
         {
-            get { return "Разработчик"; }
-        }
-
-        public override void UpdateSpisok(string name, int age, decimal salary)
-        {
-            Name = name;
-            Age = age;
-            Salary = salary;
+            Name = name; Age = age; Zarplata = zarplata;
         }
     }
 
-    public class Toster : Employee
+    public class Toster : Sotrudnik
     {
-        public override string EmployeeType
+        public override string TipSotrudnika { get { return "Тестировщик"; } }
+        public override void UpdateSpisok(string name, int age, double zarplata)
         {
-            get { return "Тестировщик"; }
-        }
-
-        public override void UpdateSpisok(string name, int age, decimal salary)
-        {
-            Name = name;
-            Age = age;
-            Salary = salary;
+            Name = name; Age = age; Zarplata = zarplata;
         }
     }
 
-    public class Manager : Employee
+    public class Manager : Sotrudnik
     {
-        public override string EmployeeType
+        public override string TipSotrudnika { get { return "Менеджер"; } }
+        public override void UpdateSpisok(string name, int age, double zarplata)
         {
-            get { return "Менеджер"; }
-        }
-
-        public override void UpdateSpisok(string name, int age, decimal salary)
-        {
-            Name = name;
-            Age = age;
-            Salary = salary;
+            Name = name; Age = age; Zarplata = zarplata;
         }
     }
 
     public partial class MainWindow : Window
     {
-        // Шаг 4. Описываем глобальные объекты (коллекция и выбранный элемент)
-        private List<Employee> employees = new List<Employee>();
-        private Employee selectedEmployee = null;
+        private List<Sotrudnik> spisokSotrudnikov = new List<Sotrudnik>();
+        private Sotrudnik vybranSotrudnik = null;
 
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        // Шаг 5. Добавление элемента в коллекцию
+        private bool Proverka(out int age, out double zarplata)
+        {
+            age = 0;
+            zarplata = 0;
+
+            if (string.IsNullOrWhiteSpace(tbName.Text))
+            {
+                MessageBox.Show("Введите имя", "Ошибка");
+                return false;
+            }
+
+            if (!int.TryParse(tbAge.Text, out age))
+            {
+                MessageBox.Show("Введите полное кол-во лет", "Ошибка");
+                return false;
+            }
+            if (age <= 0 || age > 150)
+            {
+                MessageBox.Show("Возраст должен быть в пределах разумного", "Ошибка");
+                return false;
+            }
+
+            if (!double.TryParse(tbZP.Text, out zarplata))
+            {
+                MessageBox.Show("Зарплата желательно целая (копейки не в моде)", "Ошибка");
+                return false;
+            }
+            if (zarplata < 0 || zarplata > 1500000) 
+            {
+                MessageBox.Show("Зарплата должна быть в пределах разумного", "Ошибка");
+                return false;
+            }
+
+            return true; 
+        }
+
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
-            try
+            if (!Proverka(out int vozrast, out double zarplata)) return;
+
+            Sotrudnik sotrudnik = null;
+            string tip = cbSpisok.Text;
+            switch (tip)
             {
-                // Создаем ссылку на базовый класс
-                Employee employee = null;
-
-                // Создаем выбранного сотрудника
-                string type = (cbSpisok.SelectedItem as ComboBoxItem).Content.ToString();
-                switch (type)
-                {
-                    case "Разработчик":
-                        employee = new Razrab();
-                        break;
-                    case "Тестировщик":
-                        employee = new Toster();
-                        break;
-                    case "Менеджер":
-                        employee = new Manager();
-                        break;
-                }
-
-                // Заполняем и отображаем сотрудника
-                if (employee != null)
-                {
-                    employee.UpdateSpisok(
-                        tbName.Text,
-                        int.Parse(tbAge.Text),
-                        decimal.Parse(tbZP.Text)
-                    );
-
-                    employees.Add(employee);
-                    UpdateEmployeesList(); 
-                    Clear();         
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка ввода: {ex.Message}");
-            }
+                case "Разработчик": sotrudnik = new Razrab(); 
+                    break;
+                case "Тестировщик": sotrudnik = new Toster();
+                    break;
+                case "Менеджер": sotrudnik = new Manager();
+                    break;
+            }      
+             sotrudnik.UpdateSpisok(tbName.Text, vozrast, zarplata);
+             spisokSotrudnikov.Add(sotrudnik);
+             ObnovitList();
+             Clear();
         }
 
-        // Шаг 6. Обновление элемента в коллекции
+
         private void UpdateButton_Click(object sender, RoutedEventArgs e)
         {
-            if (selectedEmployee != null)
+            if (vybranSotrudnik == null)
             {
-                try
-                {
-                    selectedEmployee.UpdateSpisok(
-                        tbName.Text,
-                        int.Parse(tbAge.Text),
-                        decimal.Parse(tbZP.Text)
-                    );
+                MessageBox.Show("Выберите сотрудника", "Ошибка");
+                return;
+            }
 
-                    UpdateEmployeesList();
-                    Clear();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ошибка: {ex.Message}");
-                }
-            }
-            else
-            {
-                MessageBox.Show("Выберите сотрудника для изменения");
-            }
+            if (!Proverka(out int vozrast, out double zarplata)) return;
+
+            vybranSotrudnik.UpdateSpisok(tbName.Text, vozrast, zarplata);
+            ObnovitList();
+            Clear();
         }
-
-        // Шаг 7. Удаление элемента из коллекции
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (selectedEmployee != null)
+            if (vybranSotrudnik != null)
             {
-                employees.Remove(selectedEmployee);
-                selectedEmployee = null;
-                UpdateEmployeesList();
+                spisokSotrudnikov.Remove(vybranSotrudnik);
+                vybranSotrudnik = null;
+                ObnovitList();
                 Clear();
             }
             else
             {
-                MessageBox.Show("Выберите сотрудника для удаления");
+                MessageBox.Show("Выберите сотрудника для удаления", "Ошибка");
             }
         }
 
-        // Шаг 8. Отображаем выделенную информацию
         private void lbSotrudniki_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (lbSotrudniki.SelectedIndex != -1)
             {
-                selectedEmployee = employees[lbSotrudniki.SelectedIndex];
-                tbName.Text = selectedEmployee.Name;
-                tbAge.Text = selectedEmployee.Age.ToString();
-                tbZP.Text = selectedEmployee.Salary.ToString();
+                vybranSotrudnik = spisokSotrudnikov[lbSotrudniki.SelectedIndex];
+                tbName.Text = vybranSotrudnik.Name;
+                tbAge.Text = vybranSotrudnik.Age.ToString();
+                tbZP.Text = vybranSotrudnik.Zarplata.ToString();
 
-                // Устанавливаем тип в ComboBox
                 foreach (ComboBoxItem item in cbSpisok.Items)
                 {
-                    if (item.Content.ToString() == selectedEmployee.EmployeeType)
+                    if (item.Content.ToString() == vybranSotrudnik.TipSotrudnika)
                     {
                         cbSpisok.SelectedItem = item;
                         break;
@@ -194,20 +174,19 @@ namespace RPM10_AbstractClass
             }
         }
 
-        // Шаг 9. Вспомогательный метод обновления ListBox
-        private void UpdateEmployeesList()
+        private void ObnovitList()
         {
             lbSotrudniki.ItemsSource = null;
-                lbSotrudniki.ItemsSource = employees;
+            lbSotrudniki.ItemsSource = spisokSotrudnikov;
         }
 
-        // Шаг 10. Вспомогательный метод очистки полей
         private void Clear()
         {
             tbName.Text = "";
             tbAge.Text = "";
             tbZP.Text = "";
             cbSpisok.SelectedIndex = 0;
+            vybranSotrudnik = null;
         }
     }
 }
