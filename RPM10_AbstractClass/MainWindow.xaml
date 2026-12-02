@@ -5,44 +5,42 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:RPM10_AbstractClass"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Практическая 10" Height="450" Width="800">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*"/>
             <ColumnDefinition Width="1*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левая часть: Список и кнопка удаления -->
         <Grid Grid.Column="0" Margin="10">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="25"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="25"/>
             </Grid.RowDefinitions>
-            <Label Content="Список сотрудников IT-компании:" FontWeight="Bold"/>
-            <ListBox x:Name="lbEmployees" Grid.Row="1" SelectionChanged="lbEmployees_SelectionChanged"/>
-            <Button x:Name="DeleteButton" Grid.Row="2" Content="Удалить" Margin="0,10,0,0" Click="DeleteButton_Click"/>
+            <Label Content="Cотрудники компании:" />
+            <ListBox x:Name="lbSotrudniki" Grid.Row="1" SelectionChanged="lbSotrudniki_SelectionChanged"/>
+            <Button x:Name="btnDelete" Grid.Row="2" Content="Удалить" Click="btnDelete_Click"/>
         </Grid>
 
-        <!-- Правая часть: Поля ввода и кнопки -->
-        <StackPanel Grid.Column="1" Margin="10">
-            <Label Content="Добавить/Изменить сотрудника:"/>
+        <StackPanel Grid.Column="1" >
+            <Label Content="Управление:"/>
 
-            <Label Content="Тип сотрудника:" Margin="0,5,0,0"/>
-            <ComboBox x:Name="cbEmployeeType" SelectedIndex="0">
+            <Label Content="Тип сотрудника:" />
+            <ComboBox x:Name="cbSpisok" SelectedIndex="0">
                 <ComboBoxItem Content="Разработчик"/>
                 <ComboBoxItem Content="Тестировщик"/>
                 <ComboBoxItem Content="Менеджер"/>
             </ComboBox>
 
-            <Label Content="Имя:" Margin="0,5,0,0"/>
-            <TextBox x:Name="NameTextBox"/>
+            <Label Content="Имя:" />
+            <TextBox x:Name="tbName"/>
 
-            <Label Content="Возраст (лет):" Margin="0,5,0,0"/>
-            <TextBox x:Name="AgeTextBox"/>
+            <Label Content="Возраст" />
+            <TextBox x:Name="tbAge"/>
 
-            <Label Content="Зарплата:" Margin="0,5,0,0"/>
-            <TextBox x:Name="SalaryTextBox"/>
+            <Label Content="Зарплата:"/>
+            <TextBox x:Name="tbZP"/>
 
             <Button Content="Добавить" Margin="0,15,0,0" Click="AddButton_Click"/>
             <Button Content="Изменить" Margin="0,5,0,0" Click="UpdateButton_Click"/>

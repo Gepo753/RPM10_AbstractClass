@@ -16,18 +16,13 @@ namespace RPM10_AbstractClass
     /// </summary>
     public abstract class Employee
     {
-        // Общие свойства для всех сотрудников
         public string Name { get; set; }
         public int Age { get; set; }
         public decimal Salary { get; set; }
-
-        // Абстрактное свойство для определения типа
         public abstract string EmployeeType { get; }
 
-        // Абстрактный метод для обновления данных
-        public abstract void UpdateEmployee(string name, int age, decimal salary);
+        public abstract void UpdateSpisok(string name, int age, decimal salary);
 
-        // Переопределяем ToString для вывода в ListBox
         public override string ToString()
         {
             return $"{EmployeeType}: {Name}, {Age} лет, ЗП: {Salary} руб.";
@@ -35,14 +30,14 @@ namespace RPM10_AbstractClass
     }
 
     // Шаг 2. Описываем производные классы
-    public class Developer : Employee
+    public class Razrab : Employee
     {
         public override string EmployeeType
         {
             get { return "Разработчик"; }
         }
 
-        public override void UpdateEmployee(string name, int age, decimal salary)
+        public override void UpdateSpisok(string name, int age, decimal salary)
         {
             Name = name;
             Age = age;
@@ -50,14 +45,14 @@ namespace RPM10_AbstractClass
         }
     }
 
-    public class Tester : Employee
+    public class Toster : Employee
     {
         public override string EmployeeType
         {
             get { return "Тестировщик"; }
         }
 
-        public override void UpdateEmployee(string name, int age, decimal salary)
+        public override void UpdateSpisok(string name, int age, decimal salary)
         {
             Name = name;
             Age = age;
@@ -72,7 +67,7 @@ namespace RPM10_AbstractClass
             get { return "Менеджер"; }
         }
 
-        public override void UpdateEmployee(string name, int age, decimal salary)
+        public override void UpdateSpisok(string name, int age, decimal salary)
         {
             Name = name;
             Age = age;
@@ -100,14 +95,14 @@ namespace RPM10_AbstractClass
                 Employee employee = null;
 
                 // Создаем выбранного сотрудника
-                string type = (cbEmployeeType.SelectedItem as ComboBoxItem).Content.ToString();
+                string type = (cbSpisok.SelectedItem as ComboBoxItem).Content.ToString();
                 switch (type)
                 {
                     case "Разработчик":
-                        employee = new Developer();
+                        employee = new Razrab();
                         break;
                     case "Тестировщик":
-                        employee = new Tester();
+                        employee = new Toster();
                         break;
                     case "Менеджер":
                         employee = new Manager();
@@ -117,15 +112,15 @@ namespace RPM10_AbstractClass
                 // Заполняем и отображаем сотрудника
                 if (employee != null)
                 {
-                    employee.UpdateEmployee(
-                        NameTextBox.Text,
-                        int.Parse(AgeTextBox.Text),
-                        decimal.Parse(SalaryTextBox.Text)
+                    employee.UpdateSpisok(
+                        tbName.Text,
+                        int.Parse(tbAge.Text),
+                        decimal.Parse(tbZP.Text)
                     );
 
                     employees.Add(employee);
-                    UpdateEmployeesList(); // Обновляем ListBox
-                    ClearFields();         // Очищаем поля
+                    UpdateEmployeesList(); 
+                    Clear();         
                 }
             }
             catch (Exception ex)
@@ -141,14 +136,14 @@ namespace RPM10_AbstractClass
             {
                 try
                 {
-                    selectedEmployee.UpdateEmployee(
-                        NameTextBox.Text,
-                        int.Parse(AgeTextBox.Text),
-                        decimal.Parse(SalaryTextBox.Text)
+                    selectedEmployee.UpdateSpisok(
+                        tbName.Text,
+                        int.Parse(tbAge.Text),
+                        decimal.Parse(tbZP.Text)
                     );
 
                     UpdateEmployeesList();
-                    ClearFields();
+                    Clear();
                 }
                 catch (Exception ex)
                 {
@@ -162,14 +157,14 @@ namespace RPM10_AbstractClass
         }
 
         // Шаг 7. Удаление элемента из коллекции
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
             if (selectedEmployee != null)
             {
                 employees.Remove(selectedEmployee);
                 selectedEmployee = null;
                 UpdateEmployeesList();
-                ClearFields();
+                Clear();
             }
             else
             {
@@ -178,21 +173,21 @@ namespace RPM10_AbstractClass
         }
 
         // Шаг 8. Отображаем выделенную информацию
-        private void lbEmployees_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void lbSotrudniki_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (lbEmployees.SelectedIndex != -1)
+            if (lbSotrudniki.SelectedIndex != -1)
             {
-                selectedEmployee = employees[lbEmployees.SelectedIndex];
-                NameTextBox.Text = selectedEmployee.Name;
-                AgeTextBox.Text = selectedEmployee.Age.ToString();
-                SalaryTextBox.Text = selectedEmployee.Salary.ToString();
+                selectedEmployee = employees[lbSotrudniki.SelectedIndex];
+                tbName.Text = selectedEmployee.Name;
+                tbAge.Text = selectedEmployee.Age.ToString();
+                tbZP.Text = selectedEmployee.Salary.ToString();
 
                 // Устанавливаем тип в ComboBox
-                foreach (ComboBoxItem item in cbEmployeeType.Items)
+                foreach (ComboBoxItem item in cbSpisok.Items)
                 {
                     if (item.Content.ToString() == selectedEmployee.EmployeeType)
                     {
-                        cbEmployeeType.SelectedItem = item;
+                        cbSpisok.SelectedItem = item;
                         break;
                     }
                 }
@@ -202,17 +197,17 @@ namespace RPM10_AbstractClass
         // Шаг 9. Вспомогательный метод обновления ListBox
         private void UpdateEmployeesList()
         {
-            lbEmployees.ItemsSource = null;
-            lbEmployees.ItemsSource = employees;
+            lbSotrudniki.ItemsSource = null;
+                lbSotrudniki.ItemsSource = employees;
         }
 
         // Шаг 10. Вспомогательный метод очистки полей
-        private void ClearFields()
+        private void Clear()
         {
-            NameTextBox.Text = "";
-            AgeTextBox.Text = "";
-            SalaryTextBox.Text = "";
-            cbEmployeeType.SelectedIndex = 0;
+            tbName.Text = "";
+            tbAge.Text = "";
+            tbZP.Text = "";
+            cbSpisok.SelectedIndex = 0;
         }
     }
 }
